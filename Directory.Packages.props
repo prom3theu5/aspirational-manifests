@@ -8,7 +8,7 @@
     <PackageVersion Include="DockerComposeBuilder" Version="0.4.3" />
     <PackageVersion Include="Handlebars.Net" Version="2.1.6" />
     <PackageVersion Include="JsonPath.Net" Version="2.1.0" />
-    <PackageVersion Include="KubernetesClient" Version="16.0.2" />
+    <PackageVersion Include="KubernetesClient" Version="18.0.5" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.1" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0">

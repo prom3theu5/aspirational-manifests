@@ -252,4 +252,8 @@ public static class JsonInterpolation
 
         return unescaped.ToString();
     }
+
+    public static bool AnyPlaceholders(string input) => Tokenize(input).Any(x => x.IsPlaceholder());
+
+    public static bool IsPlaceholder(string input) => Tokenize(input) is [{ TokenType: JsonInterpolationTokenType.Placeholder }];
 }

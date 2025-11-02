@@ -16,4 +16,6 @@ public static class AspireComponentLiterals
 
     public const string Value = "value.v0";
     public const string Parameter = "parameter.v0";
+
+    public const string AnnotatedString = "annotated.string";
 }
