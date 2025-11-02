@@ -24,7 +24,7 @@ public class LoadAspireManifestAction(
             {
                 Logger.MarkupLine("[green]Processing components that were specified in CLI[/]");
 
-                var componentsInManifest = new HashSet<string>([.. CurrentState.LoadedAspireManifestResources.Keys]);
+                var componentsInManifest = new HashSet<string>([.. CurrentState.SelectableAspireManifestResources.Keys]);
                 var cliComponentsNotInManifest = new HashSet<string>(CurrentState.CliSpecifiedComponents.Where(c => !componentsInManifest.Contains(c)));
 
                 if (cliComponentsNotInManifest.Any())
@@ -38,7 +38,7 @@ public class LoadAspireManifestAction(
                     CurrentState.CliSpecifiedComponents.RemoveAll(cliComponentsNotInManifest.Contains);
                 }
 
-                CurrentState.AspireComponentsToProcess = CurrentState.LoadedAspireManifestResources.Keys
+                CurrentState.AspireComponentsToProcess = CurrentState.SelectableAspireManifestResources.Keys
                     .Where(CurrentState.CliSpecifiedComponents.Contains).ToList();
 
                 Logger.MarkupLine("[green]Components that will be processed:[/]");
@@ -51,7 +51,7 @@ public class LoadAspireManifestAction(
             else
             {
                 Logger.MarkupLine("[blue]Non-Interactive Mode: No components were specified. Processing all components in the loaded file.[/]");
-                CurrentState.AspireComponentsToProcess = CurrentState.LoadedAspireManifestResources.Keys.ToList();
+                CurrentState.AspireComponentsToProcess = CurrentState.SelectableAspireManifestResources.Keys.ToList();
                 return;
             }
         }
@@ -59,7 +59,7 @@ public class LoadAspireManifestAction(
         if (CurrentState.ProcessAllComponents == true)
         {
             Logger.MarkupLine("[blue]Processing all components in the loaded file, as per the state file.[/]");
-            CurrentState.AspireComponentsToProcess = CurrentState.LoadedAspireManifestResources.Keys.ToList();
+            CurrentState.AspireComponentsToProcess = CurrentState.SelectableAspireManifestResources.Keys.ToList();
             return;
         }
 
@@ -72,11 +72,11 @@ public class LoadAspireManifestAction(
                 .InstructionsText(
                     "[grey](Press [blue]<space>[/] to toggle a component, " +
                     "[green]<enter>[/] to accept)[/]")
-                .AddChoiceGroup("All Components", CurrentState.LoadedAspireManifestResources.Keys.ToList()));
+                .AddChoiceGroup("All Components", CurrentState.SelectableAspireManifestResources.Keys.ToList()));
 
         CurrentState.AspireComponentsToProcess = componentsToProcess;
 
-        if (componentsToProcess.Count == CurrentState.LoadedAspireManifestResources.Count)
+        if (componentsToProcess.Count == CurrentState.SelectableAspireManifestResources.Count)
         {
             CurrentState.ProcessAllComponents = true;
         }

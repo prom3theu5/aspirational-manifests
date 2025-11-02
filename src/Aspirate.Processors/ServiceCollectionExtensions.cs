@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
             .RegisterProcessor<DaprProcessor>(AspireComponentLiterals.DaprSystem)
             .RegisterProcessor<DaprComponentProcessor>(AspireComponentLiterals.DaprComponent)
             .RegisterProcessor<ParameterProcessor>(AspireComponentLiterals.Parameter)
+            .RegisterProcessor<AnnotatedStringProcessor>(AspireComponentLiterals.AnnotatedString)
             .RegisterProcessor<ValueProcessor>(AspireComponentLiterals.Value)
             .RegisterProcessor<FinalProcessor>(AspireLiterals.Final);
 

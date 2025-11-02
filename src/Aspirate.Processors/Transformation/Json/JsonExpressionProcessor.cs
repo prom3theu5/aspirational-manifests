@@ -158,7 +158,27 @@ public sealed partial class JsonExpressionProcessor(IBindingProcessor bindingPro
                     continue;
                 }
 
-                transformedInput.Append(value.ToString());
+                var valueString = value.ToString();
+                var parentAnnotatedString = value.Parent.ToObject<AnnotatedStringResource>();
+
+                if (parentAnnotatedString is { Type: AspireComponentLiterals.AnnotatedString } &&
+                    JsonInterpolation.IsPlaceholder(valueString))
+                {
+                    var annotatedValuePath = JsonPath.Parse(valueString.Trim('{', '}').Split('.').AsJsonPath());
+                    var annotatedValueResult = annotatedValuePath.Evaluate(rootNode);
+
+                    if (annotatedValueResult is { Matches: [{ Value: { } annotatedValue }] })
+                    {
+                        valueString = Filter(parentAnnotatedString.Filter ?? AnnotatedStringFilter.None, annotatedValue.ToString());
+                    }
+                    else
+                    {
+                        AppendPlaceholderTokenAsText();
+                        continue;
+                    }
+                }
+
+                transformedInput.Append(valueString);
             }
         }
 
@@ -168,11 +188,19 @@ public sealed partial class JsonExpressionProcessor(IBindingProcessor bindingPro
 
         // If input is different, retokenize and see if any placeholders are present.
         if (!string.Equals(inputBefore, input, StringComparison.OrdinalIgnoreCase) &&
-            JsonInterpolation.Tokenize(input).Any(x => x.IsPlaceholder()))
+            JsonInterpolation.AnyPlaceholders(input))
         {
             _unresolvedExpressionPointers.Add(pointer);
         }
 
         jsonValue.ReplaceWith(input);
     }
+
+    private string Filter(AnnotatedStringFilter filter, string value) =>
+        filter switch
+        {
+            AnnotatedStringFilter.None => value,
+            AnnotatedStringFilter.UriFilter => Uri.EscapeDataString(value),
+            _ => throw new NotSupportedException($"Unsupported filter '{filter}'."),
+        };
 }

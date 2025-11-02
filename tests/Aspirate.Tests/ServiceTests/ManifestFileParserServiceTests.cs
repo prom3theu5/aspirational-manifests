@@ -160,6 +160,56 @@ public class ManifestFileParserServiceTest
         await PerformEndToEndTests(manifestFile, 8, serviceProvider, service, inputPopulator, valueSubstitutor);
     }
 
+    [Theory]
+    [InlineData("secret_password", "secret_password")]
+    [InlineData("secret\\password", "secret%5Cpassword")]
+    [InlineData("secret/password", "secret%2Fpassword")]
+    [InlineData("pFbl=TJGk@L9S@qh918zOk", "pFbl%3DTJGk%40L9S%40qh918zOk")]
+    public async Task EndToEndWithUriAnnotation_ParsesSuccessfully(string password, string encodedPassword)
+    {
+        var fileSystem = new MockFileSystem();
+        var manifestFile = "with-annotated-string-resource.json";
+        var testData = Path.Combine(AppContext.BaseDirectory, "TestData", manifestFile);
+        fileSystem.AddFile(manifestFile, new(await File.ReadAllTextAsync(testData)));
+        var serviceProvider = CreateServiceProvider(fileSystem);
+
+        var console = serviceProvider.GetRequiredService<IAnsiConsole>() as TestConsole;
+        console.Profile.Capabilities.Interactive = true;
+        EnterPasswordInput(console, password);
+
+        var service = serviceProvider.GetRequiredService<IManifestFileParserService>();
+        var inputPopulator = serviceProvider.GetRequiredKeyedService<IAction>(nameof(PopulateInputsAction));
+        var valueSubstitutor = serviceProvider.GetRequiredKeyedService<IAction>(nameof(SubstituteValuesAspireManifestAction));
+
+        var result = await PerformEndToEndTests(manifestFile, 3, serviceProvider, service, inputPopulator, valueSubstitutor);
+
+        var webApplication1 = result["webapplication1"] as IResourceWithEnvironmentalVariables;
+        webApplication1.Env["test"].Should().Be(encodedPassword);
+    }
+
+    [Fact]
+    public async Task EndToEndWithUnresolvableUriAnnotation_ParsesSuccessfully()
+    {
+        var fileSystem = new MockFileSystem();
+        var manifestFile = "with-unresolvable-annotated-string-resource.json";
+        var testData = Path.Combine(AppContext.BaseDirectory, "TestData", manifestFile);
+        fileSystem.AddFile(manifestFile, new(await File.ReadAllTextAsync(testData)));
+        var serviceProvider = CreateServiceProvider(fileSystem);
+
+        var service = serviceProvider.GetRequiredService<IManifestFileParserService>();
+        var inputPopulator = serviceProvider.GetRequiredKeyedService<IAction>(nameof(PopulateInputsAction));
+        var valueSubstitutor = serviceProvider.GetRequiredKeyedService<IAction>(nameof(SubstituteValuesAspireManifestAction));
+
+        var state = serviceProvider.GetRequiredService<AspirateState>();
+        state.LoadedAspireManifestResources = service.LoadAndParseAspireManifest(manifestFile);
+        await inputPopulator.ExecuteAsync();
+        await valueSubstitutor.ExecuteAsync();
+        var result = state.LoadedAspireManifestResources;
+
+        var webApplication1 = result["webapplication1"] as IResourceWithEnvironmentalVariables;
+        webApplication1.Env["test"].Should().Be("{foo-uri-encoded.value}");
+    }
+
     [Fact]
     public async Task EndToEndShop_ParsesSuccessfully()
     {

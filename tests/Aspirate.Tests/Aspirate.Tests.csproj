@@ -41,6 +41,12 @@
       <None Update="TestData\project-no-binding.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
+      <None Update="TestData\with-unresolvable-annotated-string-resource.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="TestData\with-annotated-string-resource.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
       <None Update="TestData\with-unsupported-resource.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>

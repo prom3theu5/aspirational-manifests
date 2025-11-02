@@ -191,6 +191,12 @@ public class AspirateState :
             .ToList();
 
     [JsonIgnore]
+    public Dictionary<string, Resource> SelectableAspireManifestResources =>
+        LoadedAspireManifestResources
+            .Where(x => x.Value is not AnnotatedStringResource)
+            .ToDictionary();
+
+    [JsonIgnore]
     public bool HasSelectedSupportedComponents => !AllSelectedSupportedComponents.All(x => IsNotDeployable(x.Value));
 
     [JsonIgnore]
