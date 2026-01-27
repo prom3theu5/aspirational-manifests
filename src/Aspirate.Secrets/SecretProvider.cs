@@ -30,7 +30,7 @@ public class SecretProvider(IFileSystem fileSystem) : ISecretProvider
 
     public bool CheckPassword(string password)
     {
-        var passwordToCheckHash = Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(_password, _salt, 1000000, HashAlgorithmName.SHA256, 32));
+        var passwordToCheckHash = Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(password, _salt, 1000000, HashAlgorithmName.SHA256, 32));
 
         return passwordToCheckHash == State.Hash;
     }
