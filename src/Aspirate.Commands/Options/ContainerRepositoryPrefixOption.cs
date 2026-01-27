@@ -8,12 +8,11 @@ public sealed class ContainerRepositoryPrefixOption : BaseOption<string?>
         "-crp"
     ];
 
-    private ContainerRepositoryPrefixOption() : base(_aliases, "ASPIRATE_CONTAINER_REPOSITORY_PREFIX", null)
+    private ContainerRepositoryPrefixOption() : base(nameof(IContainerOptions.ContainerRepositoryPrefix), "ASPIRATE_CONTAINER_REPOSITORY_PREFIX", null, _aliases)
     {
-        Name = nameof(IContainerOptions.ContainerRepositoryPrefix);
         Description = "The Container repository prefix to use as the fall-back value for all containers";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static ContainerRepositoryPrefixOption Instance { get; } = new();

@@ -2,17 +2,12 @@ namespace Aspirate.Commands.Options;
 
 public sealed class PrivateRegistryUrlOption : BaseOption<string?>
 {
-    private static readonly string[] _aliases =
-    [
-        "--private-registry-url"
-    ];
 
-    private PrivateRegistryUrlOption() : base(_aliases, "ASPIRATE_PRIVATE_REGISTRY_URL", null)
+    private PrivateRegistryUrlOption() : base(nameof(IPrivateRegistryCredentialsOptions.PrivateRegistryUrl), "ASPIRATE_PRIVATE_REGISTRY_URL", null, "--private-registry-url")
     {
-        Name = nameof(IPrivateRegistryCredentialsOptions.PrivateRegistryUrl);
         Description = "The Private Registry url.";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static PrivateRegistryUrlOption Instance { get; } = new();

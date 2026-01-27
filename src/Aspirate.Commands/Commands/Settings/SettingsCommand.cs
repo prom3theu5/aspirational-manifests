@@ -1,11 +1,11 @@
-﻿namespace Aspirate.Commands.Commands.Settings;
+namespace Aspirate.Commands.Commands.Settings;
 
 public sealed class SettingsCommand : GenericCommand
 {
     public SettingsCommand() : base("settings", "Managed Aspir8 settings.")
     {
-        AddCommand(new UpdateChecksCommand());
-        AddCommand(new LogoCommand());
+        Subcommands.Add(new UpdateChecksCommand());
+        Subcommands.Add(new LogoCommand());
     }
 
     protected override Task<int> ExecuteCommand(IServiceCollection services)
@@ -24,8 +24,8 @@ internal sealed class LogoCommand : GenericCommand
 {
     public LogoCommand() : base("logo", "Show / Hide the Aspir8 logo.")
     {
-        AddCommand(new ShowLogoCommand());
-        AddCommand(new HideLogoCommand());
+        Subcommands.Add(new ShowLogoCommand());
+        Subcommands.Add(new HideLogoCommand());
     }
 
     protected override Task<int> ExecuteCommand(IServiceCollection services)
@@ -44,8 +44,8 @@ internal sealed class UpdateChecksCommand : GenericCommand
 {
     public UpdateChecksCommand() : base("update-checks", "Manage Aspirate Version Checks.")
     {
-        AddCommand(new EnableUpdateChecksCommand());
-        AddCommand(new DisableUpdateChecksCommand());
+        Subcommands.Add(new EnableUpdateChecksCommand());
+        Subcommands.Add(new DisableUpdateChecksCommand());
     }
 
     protected override Task<int> ExecuteCommand(IServiceCollection services)

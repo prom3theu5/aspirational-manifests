@@ -12,11 +12,11 @@ public abstract class BaseCommand<TOptions, TOptionsHandler> : Command
     protected BaseCommand(string name, string description)
         : base(name, description)
     {
-        AddOption(NonInteractiveOption.Instance);
-        AddOption(DisableSecretsOption.Instance);
-        AddOption(DisableStateOption.Instance);
-        AddOption(LaunchProfileOption.Instance);
-        Handler = CommandHandler.Create<TOptions, IServiceCollection>(ConstructCommand);
+        Options.Add(NonInteractiveOption.Instance);
+        Options.Add(DisableSecretsOption.Instance);
+        Options.Add(DisableStateOption.Instance);
+        Options.Add(LaunchProfileOption.Instance);
+        Action = CommandHandler.Create<TOptions, IServiceCollection>(ConstructCommand);
     }
 
     private async Task<int> ConstructCommand(TOptions options, IServiceCollection services)

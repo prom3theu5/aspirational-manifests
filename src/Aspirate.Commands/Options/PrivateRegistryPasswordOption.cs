@@ -2,17 +2,11 @@ namespace Aspirate.Commands.Options;
 
 public sealed class PrivateRegistryPasswordOption : BaseOption<string?>
 {
-    private static readonly string[] _aliases =
-    [
-        "--private-registry-password"
-    ];
-
-    private PrivateRegistryPasswordOption() : base(_aliases, "ASPIRATE_PRIVATE_REGISTRY_PASSWORD", null)
+    private PrivateRegistryPasswordOption() : base(nameof(IPrivateRegistryCredentialsOptions.PrivateRegistryPassword), "ASPIRATE_PRIVATE_REGISTRY_PASSWORD", null, "--private-registry-password")
     {
-        Name = nameof(IPrivateRegistryCredentialsOptions.PrivateRegistryPassword);
         Description = "The Private Registry password.";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static PrivateRegistryPasswordOption Instance { get; } = new();

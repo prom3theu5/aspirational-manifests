@@ -8,12 +8,11 @@ public sealed class InputPathOption : BaseOption<string>
         "--input-path"
     ];
 
-    private InputPathOption() : base(_aliases, "ASPIRATE_INPUT_PATH", AspirateLiterals.DefaultArtifactsPath)
+    private InputPathOption() : base(nameof(IKubernetesOptions.InputPath), "ASPIRATE_INPUT_PATH", AspirateLiterals.DefaultArtifactsPath, _aliases)
     {
-        Name = nameof(IKubernetesOptions.InputPath);
         Description = "The path for the kustomize manifests directory";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static InputPathOption Instance { get; } = new();

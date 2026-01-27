@@ -8,12 +8,11 @@ public sealed class ComponentsOption : BaseOption<List<string>?>
         "--components"
     ];
 
-    private ComponentsOption() : base(_aliases, "ASPIRATE_COMPONENTS", null)
+    private ComponentsOption() : base(nameof(IComponentsOptions.CliSpecifiedComponents), "ASPIRATE_COMPONENTS", null, _aliases)
     {
-        Name = nameof(IComponentsOptions.CliSpecifiedComponents);
         Description = "Specify which components build or generate, non interactively";
         Arity = ArgumentArity.ZeroOrMore;
-        IsRequired = false;
+        Required = false;
     }
 
     public static ComponentsOption Instance { get; } = new();

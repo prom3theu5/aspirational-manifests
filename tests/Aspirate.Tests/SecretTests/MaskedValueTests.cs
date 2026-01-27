@@ -39,17 +39,27 @@ public class MaskedValueTests
         var unexpectedSecretDefaultArgument = FormatDefaultArgument(value);
         Environment.SetEnvironmentVariable("ASPIRATE_SECRET_PASSWORD", value);
         var cli = new AspirateCli();
-        var parseResult = cli.Parse(["generate", "--secret-password", value]);
-        var helpBuilder = new HelpBuilder(LocalizationResources.Instance);
+        AspirateCli.UseDefaultMasking(cli);
         var textOut = new StringBuilder();
         using var writer = new StringWriter(textOut);
-        var helpContext = new HelpContext(helpBuilder, parseResult.CommandResult.Command, writer, parseResult);
-        AspirateCli.UseDefaultMasking(helpContext);
 
         // Act
-        helpBuilder.Write(helpContext);
+        var parseResult = cli.Parse(["generate", "--help"]);
+        var invocationConfig = new InvocationConfiguration
+        {
+            Output = writer,
+            Error = writer
+        };
+        parseResult.Invoke(invocationConfig);
         writer.Flush();
         var actualHelpOutput = textOut.ToString();
+
+        // DEBUG: Print the actual output
+        Console.WriteLine("=== ACTUAL HELP OUTPUT ===");
+        Console.WriteLine(actualHelpOutput);
+        Console.WriteLine("=== END OUTPUT ===");
+        Console.WriteLine($"Looking for: '{expectedDefaultArgument}'");
+        Console.WriteLine($"Should NOT contain: '{unexpectedSecretDefaultArgument}'");
 
         // Assert
         Assert.Contains(expectedDefaultArgument, actualHelpOutput);

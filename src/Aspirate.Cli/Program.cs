@@ -1,8 +1,7 @@
 AspirateCli.WelcomeMessage();
 
-return await new CommandLineBuilder(new AspirateCli())
-    .UseDefaults()
-    .UseDependencyInjection(services => services.RegisterAspirateEssential())
-    .UseHelp(AspirateCli.UseDefaultMasking)
-    .Build()
-    .InvokeAsync(args);
+var rootCommand = new AspirateCli();
+rootCommand.ConfigureServices(services => services.RegisterAspirateEssential());
+AspirateCli.UseDefaultMasking(rootCommand);
+
+return await rootCommand.Parse(args).InvokeAsync();

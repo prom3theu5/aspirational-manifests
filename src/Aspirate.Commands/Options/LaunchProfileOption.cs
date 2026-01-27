@@ -8,12 +8,11 @@ public sealed class LaunchProfileOption : BaseOption<string?>
         "--launch-profile"
     ];
 
-    private LaunchProfileOption() : base(_aliases, "ASPIRATE_LAUNCH_PROFILE", null)
+    private LaunchProfileOption() : base(nameof(ICommandOptions.LaunchProfile), "ASPIRATE_LAUNCH_PROFILE", null, _aliases)
     {
-        Name = nameof(ICommandOptions.LaunchProfile);
         Description = "The launch profile to use when building the aspire manifest from the AppHost.";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static LaunchProfileOption Instance { get; } = new();

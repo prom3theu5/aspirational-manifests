@@ -7,12 +7,11 @@ public sealed class NamespaceOption : BaseOption<string?>
         "--namespace"
     ];
 
-    private NamespaceOption() : base(_aliases,  "ASPIRATE_NAMESPACE", null)
+    private NamespaceOption() : base(nameof(IGenerateOptions.Namespace), "ASPIRATE_NAMESPACE", null, _aliases)
     {
-        Name = nameof(IGenerateOptions.Namespace);
         Description = "The Namespace to use for deployments";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static NamespaceOption Instance { get; } = new();

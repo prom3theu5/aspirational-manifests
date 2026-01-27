@@ -1,4 +1,3 @@
-using System.CommandLine.Help;
 using Aspirate.Commands.Options;
 
 namespace Aspirate.Cli;
@@ -18,23 +17,67 @@ internal class AspirateCli : RootCommand
         AnsiConsole.WriteLine();
     }
 
-    public static void UseDefaultMasking(HelpContext helpContext)
+    public static void UseDefaultMasking(Command command)
     {
-        var secretBaseOptions = helpContext.Command.Options
-            .OfType<IBaseOption>()
-            .Where(x => x.IsSecret)
-            .ToArray();
+        var processedOptions = new HashSet<Option>();
+        ApplyMaskingRecursive(command, processedOptions);
+    }
 
-        foreach (var secretBaseOption in secretBaseOptions)
+    private static void ApplyMaskingRecursive(Command command, HashSet<Option> processedOptions)
+    {
+        // Apply masking to current command
+        ApplyMaskingToCommand(command, processedOptions);
+
+        // Recursively apply to all subcommands
+        foreach (var subcommand in command.Subcommands)
         {
-            AddDefaultMaskingForOption(helpContext, secretBaseOption);
+            ApplyMaskingRecursive(subcommand, processedOptions);
         }
     }
 
-    private static void AddDefaultMaskingForOption(HelpContext helpContext, IBaseOption baseOption) =>
-        helpContext.HelpBuilder.CustomizeSymbol(
-            (Symbol)baseOption,
-            defaultValue: _ => new MaskedValue(baseOption.GetOptionDefault()?.ToString()).ToString());
+    private static void ApplyMaskingToCommand(Command command, HashSet<Option> processedOptions)
+    {
+        var secretOptions = command.Options
+            .OfType<IBaseOption>()
+            .Where(x => x.IsSecret)
+            .Cast<Option>()
+            .Where(o => !processedOptions.Contains(o))
+            .ToArray();
+
+        foreach (var option in secretOptions)
+        {
+            processedOptions.Add(option);
+
+            var secretOption = (IBaseOption)option;
+            var maskedValue = new MaskedValue(secretOption.GetOptionDefault()?.ToString()).ToString();
+
+            // Remove any existing [default: ...] patterns from description
+            var description = option.Description ?? string.Empty;
+            var cleanDescription = System.Text.RegularExpressions.Regex.Replace(
+                description,
+                @"\s*\[default:.*?\]",
+                string.Empty
+            ).TrimEnd();
+
+            // Add our masked default
+            option.Description = $"{cleanDescription} [default: {maskedValue}]";
+
+            // Use reflection to access the internal Argument property and clear its default
+            var argumentProperty = option.GetType().GetProperty("Argument",
+                System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance);
+
+            if (argumentProperty?.GetValue(option) is Argument argument)
+            {
+                // Try to access DefaultValueFactory on the Argument
+                var factoryProperty = argument.GetType().GetProperty("DefaultValueFactory");
+                if (factoryProperty?.CanWrite == true)
+                {
+                    factoryProperty.SetValue(argument, null);
+                }
+            }
+        }
+    }
 
     private static bool ShouldSkipLogo()
     {
@@ -59,13 +102,13 @@ internal class AspirateCli : RootCommand
 
     public AspirateCli()
     {
-        AddCommand(new InitCommand());
-        AddCommand(new RunCommand());
-        AddCommand(new StopCommand());
-        AddCommand(new GenerateCommand());
-        AddCommand(new BuildCommand());
-        AddCommand(new ApplyCommand());
-        AddCommand(new DestroyCommand());
-        AddCommand(new SettingsCommand());
+        Subcommands.Add(new InitCommand());
+        Subcommands.Add(new RunCommand());
+        Subcommands.Add(new StopCommand());
+        Subcommands.Add(new GenerateCommand());
+        Subcommands.Add(new BuildCommand());
+        Subcommands.Add(new ApplyCommand());
+        Subcommands.Add(new DestroyCommand());
+        Subcommands.Add(new SettingsCommand());
     }
 }

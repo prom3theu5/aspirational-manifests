@@ -8,12 +8,11 @@ public sealed class ContainerBuildArgsOption : BaseOption<List<string>?>
         "--container-build-arg"
     ];
 
-    private ContainerBuildArgsOption() : base(_aliases, "ASPIRATE_CONTAINER_BUILD_ARGS", null)
+    private ContainerBuildArgsOption() : base(nameof(IContainerOptions.ContainerBuildArgs), "ASPIRATE_CONTAINER_BUILD_ARGS", null, _aliases)
     {
-        Name = nameof(IContainerOptions.ContainerBuildArgs);
         Description = "The Container Build Arguments to use for all containers. In \"key\"=\"value\" format. Can include multiple times.";
         Arity = ArgumentArity.ZeroOrMore;
-        IsRequired = false;
+        Required = false;
     }
 
     public static ContainerBuildArgsOption Instance { get; } = new();

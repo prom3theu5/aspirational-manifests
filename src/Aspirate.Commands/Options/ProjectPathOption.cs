@@ -8,12 +8,11 @@ public sealed class ProjectPathOption : BaseOption<string>
         "--project-path"
     ];
 
-    private ProjectPathOption() : base(_aliases, "ASPIRATE_PROJECT_PATH", AspirateLiterals.DefaultAspireProjectPath)
+    private ProjectPathOption() : base(nameof(IAspireOptions.ProjectPath), "ASPIRATE_PROJECT_PATH", AspirateLiterals.DefaultAspireProjectPath, _aliases)
     {
-        Name = nameof(IAspireOptions.ProjectPath);
         Description = "The path to the aspire project";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static ProjectPathOption Instance { get; } = new();

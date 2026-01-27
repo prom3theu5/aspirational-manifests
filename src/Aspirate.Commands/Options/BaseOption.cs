@@ -1,18 +1,21 @@
 namespace Aspirate.Commands.Options;
 
-public abstract class BaseOption<T>(
-    string[] aliases,
-    string envName,
-    T defaultValue) :
-        Option<T>(
-            aliases,
-            getDefaultValue: GetOptionDefault(envName, defaultValue)),
-        IBaseOption
+public abstract class BaseOption<T> : Option<T>, IBaseOption
 {
     public abstract bool IsSecret { get; }
 
-    public T GetOptionDefault() => GetOptionDefault(envName, defaultValue)();
+    private readonly string _envName;
+    private readonly T _defaultValue;
 
+    protected BaseOption(string name, string envName, T defaultValue, params string[] aliases)
+        : base(name, aliases)
+    {
+        _envName = envName;
+        _defaultValue = defaultValue;
+        DefaultValueFactory = _ => GetOptionDefault(envName, defaultValue)();
+    }
+
+    public T GetOptionDefault() => GetOptionDefault(_envName, _defaultValue)();
     object? IBaseOption.GetOptionDefault() => GetOptionDefault();
 
     private static Func<TReturnValue> GetOptionDefault<TReturnValue>(string envVarName, TReturnValue defaultValue) =>
@@ -23,7 +26,6 @@ public abstract class BaseOption<T>(
             {
                 return defaultValue;
             }
-
             try
             {
                 return (TReturnValue)Convert.ChangeType(envValue, typeof(TReturnValue));

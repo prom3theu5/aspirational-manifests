@@ -4,13 +4,12 @@ public sealed class ImagePullPolicyOption : BaseOption<string?>
 {
     private static readonly string[] _aliases = ["--image-pull-policy"];
 
-    private ImagePullPolicyOption() : base(_aliases, "ASPIRATE_IMAGE_PULL_POLICY", null)
+    private ImagePullPolicyOption() : base(nameof(IGenerateOptions.ImagePullPolicy), "ASPIRATE_IMAGE_PULL_POLICY", null, _aliases)
     {
-        Name = nameof(IGenerateOptions.ImagePullPolicy);
         Description = "The Image pull policy to use when generating manifests";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
-        AddValidator(ValidateFormat);
+        Required = false;
+        Validators.Add(ValidateFormat);
     }
 
     public static ImagePullPolicyOption Instance { get; } = new();

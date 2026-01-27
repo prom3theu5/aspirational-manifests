@@ -1,5 +1,6 @@
 using DockerComposeBuilder.Converters;
 using DockerComposeBuilder.Emitters;
+using Json.More;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 using Volume = DockerComposeBuilder.Model.Volume;
@@ -91,7 +92,10 @@ public sealed class GenerateDockerComposeManifestAction(IServiceProvider service
         {
             if (service.Volumes is not null)
             {
-                volumes.AddRange(service.Volumes.Select(volume => new Volume { Name = volume.Split(':')[0] }));
+                foreach (var volume in service.Volumes)
+                {
+                    volumes.Add(new Volume { Name = volume.Source ?? volume.ShortSyntax?.Split(':')[0] });
+                }
             }
         }
 
