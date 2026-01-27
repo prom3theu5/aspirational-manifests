@@ -18,23 +18,24 @@ internal class AspirateCli : RootCommand
         AnsiConsole.WriteLine();
     }
 
-    public static void UseDefaultMasking(HelpContext helpContext)
+    public static void UseDefaultMasking(Command command)
     {
-        var secretBaseOptions = helpContext.Command.Options
+        var secretBaseOptions = command.Options
             .OfType<IBaseOption>()
             .Where(x => x.IsSecret)
             .ToArray();
 
         foreach (var secretBaseOption in secretBaseOptions)
         {
-            AddDefaultMaskingForOption(helpContext, secretBaseOption);
+            AddDefaultMaskingForOption(secretBaseOption);
         }
     }
 
-    private static void AddDefaultMaskingForOption(HelpContext helpContext, IBaseOption baseOption) =>
-        helpContext.HelpBuilder.CustomizeSymbol(
-            (Symbol)baseOption,
-            defaultValue: _ => new MaskedValue(baseOption.GetOptionDefault()?.ToString()).ToString());
+    private static void AddDefaultMaskingForOption(IBaseOption baseOption)
+    {
+        var option = (Option)baseOption;
+        option.Description = $"{option.Description} (default: {new MaskedValue(baseOption.GetOptionDefault()?.ToString())})";
+    }
 
     private static bool ShouldSkipLogo()
     {
@@ -59,13 +60,13 @@ internal class AspirateCli : RootCommand
 
     public AspirateCli()
     {
-        AddCommand(new InitCommand());
-        AddCommand(new RunCommand());
-        AddCommand(new StopCommand());
-        AddCommand(new GenerateCommand());
-        AddCommand(new BuildCommand());
-        AddCommand(new ApplyCommand());
-        AddCommand(new DestroyCommand());
-        AddCommand(new SettingsCommand());
+        Subcommands.Add(new InitCommand());
+        Subcommands.Add(new RunCommand());
+        Subcommands.Add(new StopCommand());
+        Subcommands.Add(new GenerateCommand());
+        Subcommands.Add(new BuildCommand());
+        Subcommands.Add(new ApplyCommand());
+        Subcommands.Add(new DestroyCommand());
+        Subcommands.Add(new SettingsCommand());
     }
 }

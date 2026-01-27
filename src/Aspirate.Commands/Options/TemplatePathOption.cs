@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+
 namespace Aspirate.Commands.Options;
 
 public sealed class TemplatePathOption : BaseOption<string?>
@@ -8,15 +10,13 @@ public sealed class TemplatePathOption : BaseOption<string?>
         "--template-path"
     ];
 
-    private TemplatePathOption() : base(_aliases, "ASPIRATE_TEMPLATE_PATH", null)
+    private TemplatePathOption() : base(nameof(IInitOptions.TemplatePath), "ASPIRATE_TEMPLATE_PATH", null, _aliases)
     {
-        Name = nameof(IInitOptions.TemplatePath);
         Description = "The Custom Template path to use";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static TemplatePathOption Instance { get; } = new();
-
     public override bool IsSecret => false;
 }

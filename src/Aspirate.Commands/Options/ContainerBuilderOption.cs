@@ -2,15 +2,12 @@ namespace Aspirate.Commands.Options;
 
 public sealed class ContainerBuilderOption : BaseOption<string>
 {
-    private static readonly string[] _aliases = ["--container-builder"];
-
-    private ContainerBuilderOption() : base(_aliases, "ASPIRATE_CONTAINER_BUILDER", "docker")
+    private ContainerBuilderOption() : base(nameof(IContainerOptions.ContainerBuilder), "ASPIRATE_CONTAINER_BUILDER", "docker", "--container-builder")
     {
-        Name = nameof(IContainerOptions.ContainerBuilder);
         Description = "The Container Builder: can be 'docker' or 'podman'. The default is 'docker'";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
-        AddValidator(ValidateFormat);
+        Required = false;
+        Validators.Add(ValidateFormat);
     }
 
     public static ContainerBuilderOption Instance { get; } = new();
@@ -19,13 +16,7 @@ public sealed class ContainerBuilderOption : BaseOption<string>
 
     private static void ValidateFormat(OptionResult optionResult)
     {
-        var value = optionResult.GetValueOrDefault<string>();
-
-        if (value is null)
-        {
-            throw new ArgumentException("--container-builder cannot be null.");
-        }
-
+        var value = optionResult.GetValueOrDefault<string>() ?? throw new ArgumentException("--container-builder cannot be null.");
         if (!ContainerBuilder.TryFromValue(value.ToLower(), out _))
         {
             var errorBuilder = new StringBuilder();

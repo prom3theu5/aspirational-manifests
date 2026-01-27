@@ -8,12 +8,11 @@ public sealed class ContainerBuildContextOption : BaseOption<string?>
         "--container-build-context"
     ];
 
-    private ContainerBuildContextOption() : base(_aliases, "ASPIRATE_CONTAINER_BUILD_CONTEXT", null)
+    private ContainerBuildContextOption() : base(nameof(IContainerOptions.ContainerBuildContext), "ASPIRATE_CONTAINER_BUILD_CONTEXT", null, _aliases)
     {
-        Name = nameof(IContainerOptions.ContainerBuildContext);
         Description = "The Container Build Context to use when Dockerfile is used to build projects";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static ContainerBuildContextOption Instance { get; } = new();

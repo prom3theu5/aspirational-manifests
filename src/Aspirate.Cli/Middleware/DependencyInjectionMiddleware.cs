@@ -2,19 +2,19 @@ namespace Aspirate.Cli.Middleware;
 
 internal static class DependencyInjectionMiddleware
 {
-    public static CommandLineBuilder UseDependencyInjection(this CommandLineBuilder builder, Action<ServiceCollection> configureServices) =>
-        UseDependencyInjection(builder, (_, services) => configureServices(services));
+    private static IServiceProvider? _serviceProvider;
 
-    private static CommandLineBuilder UseDependencyInjection(this CommandLineBuilder builder, Action<InvocationContext, ServiceCollection> configureServices) =>
-        builder.AddMiddleware((context, next) =>
-        {
-            var services = new ServiceCollection();
-            configureServices(context, services);
+    public static RootCommand ConfigureServices(this RootCommand rootCommand, Action<ServiceCollection> configureServices)
+    {
+        var services = new ServiceCollection();
+        configureServices(services);
+        _serviceProvider = services.BuildServiceProvider();
+        return rootCommand;
+    }
 
-            services.TryAddSingleton(context.Console);
-
-            context.BindingContext.AddService<IServiceCollection>(_ => services);
-
-            return next(context);
-        });
+    public static T GetService<T>() where T : notnull
+    {
+        return _serviceProvider.GetRequiredService<T>()
+            ?? throw new InvalidOperationException("Service provider not configured");
+    }
 }

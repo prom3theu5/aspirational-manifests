@@ -1,11 +1,11 @@
-﻿namespace Aspirate.Commands.Commands;
+namespace Aspirate.Commands.Commands;
 
 [ExcludeFromCodeCoverage]
 public class GenericCommand : Command
 {
     public GenericCommand(string name, string description)
         : base(name, description) =>
-        Handler = CommandHandler.Create<IServiceCollection>(ExecuteCommand);
+        Action = CommandHandler.Create<IServiceCollection>(ExecuteCommand);
 
     protected virtual Task<int> ExecuteCommand(IServiceCollection services) => Task.FromResult(0);
 

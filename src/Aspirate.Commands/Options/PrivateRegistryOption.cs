@@ -7,12 +7,11 @@ public sealed class PrivateRegistryOption : BaseOption<bool?>
         "--private-registry"
     ];
 
-    private PrivateRegistryOption() : base(_aliases, "ASPIRATE_PRIVATE_REGISTRY", null)
+    private PrivateRegistryOption() : base(nameof(IPrivateRegistryCredentialsOptions.WithPrivateRegistry), "ASPIRATE_PRIVATE_REGISTRY", null, _aliases)
     {
-        Name = nameof(IPrivateRegistryCredentialsOptions.WithPrivateRegistry);
         Description = "Enables Private registry imagePullSecret. You will need to supply username and password as well.";
         Arity = ArgumentArity.ZeroOrOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static PrivateRegistryOption Instance { get; } = new();

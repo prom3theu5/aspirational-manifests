@@ -8,12 +8,11 @@ public sealed class RollingRestartOption : BaseOption<bool?>
         "--rolling-restart"
     ];
 
-    private RollingRestartOption() : base(_aliases, "ASPIRATE_ROLLING_RESTART", null)
+    private RollingRestartOption() : base(nameof(IApplyOptions.RollingRestart), "ASPIRATE_ROLLING_RESTART", null, _aliases)
     {
-        Name = nameof(IApplyOptions.RollingRestart);
         Description = "Indicates if a rolling restart should occur at the end of deploy. Defaults to 'false'.";
         Arity = ArgumentArity.ZeroOrOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static RollingRestartOption Instance { get; } = new();

@@ -8,12 +8,11 @@ public sealed class OutputPathOption : BaseOption<string>
         "--output-path"
     ];
 
-    private OutputPathOption() : base(_aliases, "ASPIRATE_OUTPUT_PATH", AspirateLiterals.DefaultArtifactsPath)
+    private OutputPathOption() : base(nameof(IGenerateOptions.OutputPath), "ASPIRATE_OUTPUT_PATH", AspirateLiterals.DefaultArtifactsPath, _aliases)
     {
-        Name = nameof(IGenerateOptions.OutputPath);
         Description = "The output path for generated manifests";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static OutputPathOption Instance { get; } = new();

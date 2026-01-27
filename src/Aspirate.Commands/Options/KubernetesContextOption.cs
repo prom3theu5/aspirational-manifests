@@ -8,12 +8,11 @@ public sealed class KubernetesContextOption : BaseOption<string?>
         "--kube-context"
     ];
 
-    private KubernetesContextOption() : base(_aliases, "ASPIRATE_KUBERNETES_CONTEXT", null)
+    private KubernetesContextOption() : base(nameof(IKubernetesOptions.KubeContext), "ASPIRATE_KUBERNETES_CONTEXT", null, _aliases)
     {
-        Name = nameof(IKubernetesOptions.KubeContext);
         Description = "The name of the kubernetes context to use";
         Arity = ArgumentArity.ExactlyOne;
-        IsRequired = false;
+        Required = false;
     }
 
     public static KubernetesContextOption Instance { get; } = new();

@@ -198,7 +198,7 @@ public class ComposeServiceBuilder : BaseBuilder<ComposeServiceBuilder, ComposeS
     {
         if (WorkingObject.Secrets == null)
         {
-            WorkingObject.Secrets = new List<string>();
+            WorkingObject.Secrets = new ServiceSecretCollection();
         }
 
         WorkingObject.Secrets.AddRange(secrets);
@@ -214,7 +214,7 @@ public class ComposeServiceBuilder : BaseBuilder<ComposeServiceBuilder, ComposeS
     {
         if (WorkingObject.Volumes == null)
         {
-            WorkingObject.Volumes = new List<string>();
+            WorkingObject.Volumes = new ServiceVolumeCollection();
         }
 
         WorkingObject.Volumes.AddRange(volumes);
