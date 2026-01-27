@@ -38,16 +38,25 @@ public class MaskedValueTests
         var expectedDefaultArgument = FormatDefaultArgument(expectedMaskedString);
         var unexpectedSecretDefaultArgument = FormatDefaultArgument(value);
         Environment.SetEnvironmentVariable("ASPIRATE_SECRET_PASSWORD", value);
+
         var cli = new AspirateCli();
-        var parseResult = cli.Parse(["generate", "--secret-password", value]);
-        var helpBuilder = new HelpBuilder(LocalizationResources.Instance);
+        AspirateCli.UseDefaultMasking(cli);
+
         var textOut = new StringBuilder();
         using var writer = new StringWriter(textOut);
-        var helpContext = new HelpContext(helpBuilder, parseResult.CommandResult.Command, writer, parseResult);
-        AspirateCli.UseDefaultMasking(helpContext);
 
         // Act
-        helpBuilder.Write(helpContext);
+        // Parse with --help to trigger help output
+        var parseResult = cli.Parse(["generate", "--help"]);
+
+        // Create a custom invocation configuration to capture output
+        var invocationConfig = new InvocationConfiguration
+        {
+            Output = writer,
+            Error = writer
+        };
+
+        parseResult.Invoke(invocationConfig);
         writer.Flush();
         var actualHelpOutput = textOut.ToString();
 
